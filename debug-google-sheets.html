@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Google Sheets Debug</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .step {
+            margin: 20px 0;
+            padding: 15px;
+            border-left: 4px solid #007cba;
+            background: #f9f9f9;
+        }
+        .error { border-left-color: #dc3545; background: #fdf2f2; }
+        .success { border-left-color: #28a745; background: #f2fdf2; }
+        .warning { border-left-color: #ffc107; background: #fffdf2; }
+        button {
+            background: #007cba;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover { background: #005a8b; }
+        pre {
+            background: #f4f4f4;
+            padding: 10px;
+            border-radius: 5px;
+            overflow-x: auto;
+        }
+        .url-box {
+            background: #e3f2fd;
+            padding: 10px;
+            border-radius: 5px;
+            word-break: break-all;
+            font-family: monospace;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔧 Google Sheets Debug Tool</h1>
+        
+        <div class="step">
+            <h3>Step 1: Check Current URL</h3>
+            <div class="url-box" id="currentUrl">https://script.google.com/macros/s/AKfycbwW0xWpDx_DW-zJstD7qWH0MN8_8TXj2gTcHqqK_1eamXM9AbybKVzJMsDp4Bc7G84a/exec</div>
+            <button onclick="testUrl()">Test URL Directly</button>
+            <div id="urlTestResult"></div>
+        </div>
+        
+        <div class="step">
+            <h3>Step 2: Test GET Request</h3>
+            <button onclick="testGet()">Test GET Request</button>
+            <div id="getResult"></div>
+        </div>
+        
+        <div class="step">
+            <h3>Step 3: Test POST Request</h3>
+            <button onclick="testPost()">Test POST Request</button>
+            <div id="postResult"></div>
+        </div>
+        
+        <div class="step error">
+            <h3>🚨 If Tests Fail - Fix Google Apps Script</h3>
+            <p><strong>Follow these steps exactly:</strong></p>
+            <ol>
+                <li>Open your Google Sheet</li>
+                <li>Click <strong>Extensions</strong> → <strong>Apps Script</strong></li>
+                <li><strong>Delete all existing code</strong></li>
+                <li>Copy the <strong>entire</strong> code from <code>google-sheets-script.js</code></li>
+                <li>Paste <strong>all</strong> the code into Apps Script</li>
+                <li>Click <strong>Save project</strong> (floppy disk icon)</li>
+                <li>Click <strong>Deploy</strong> → <strong>Manage deployments</strong></li>
+                <li><strong>Delete all existing deployments</strong></li>
+                <li>Click <strong>Deploy</strong> → <strong>New deployment</strong></li>
+                <li>Select <strong>Web app</strong></li>
+                <li>Configure:
+                    <ul>
+                        <li><strong>Description:</strong> "Wedding Wishes API"</li>
+                        <li><strong>Execute as:</strong> "Me"</li>
+                        <li><strong>Who has access:</strong> "Anyone" ⚠️</li>
+                    </ul>
+                </li>
+                <li>Click <strong>Deploy</strong></li>
+                <li><strong>Authorize</strong> when prompted (click "Advanced" → "Go to")</li>
+                <li><strong>Copy the NEW URL</strong> (it will be different!)</li>
+                <li><strong>Replace the URL</strong> in <code>google-sheets-config.js</code></li>
+            </ol>
+        </div>
+        
+        <div class="step warning">
+            <h3>⚠️ Important Notes</h3>
+            <ul>
+                <li><strong>"Anyone" access</strong> is required for websites to work</li>
+                <li><strong>New deployment</strong> = new URL (old URLs won't work)</li>
+                <li><strong>Full code replacement</strong> - don't miss any functions</li>
+                <li><strong>Authorization</strong> - click "Advanced" if you see warnings</li>
+            </ul>
+        </div>
+        
+        <div id="debugLog" style="margin-top: 20px;">
+            <h3>Debug Log:</h3>
+            <pre id="logContent">No logs yet...</pre>
+        </div>
+    </div>
+    
+    <script>
+        const API_URL = 'https://script.google.com/macros/s/AKfycby1n445QYpkzpc7LR_ruzcdqmsmtaslTfp6dS3dG3cR6l4F-nDCHze61NEWfK0jPqoe/exec';
+        
+        function log(message) {
+            const logContent = document.getElementById('logContent');
+            const timestamp = new Date().toLocaleTimeString();
+            logContent.textContent = `[${timestamp}] ${message}\n` + logContent.textContent;
+        }
+        
+        async function testUrl() {
+            const resultDiv = document.getElementById('urlTestResult');
+            resultDiv.innerHTML = '<p>Testing URL...</p>';
+            log('Starting URL test...');
+            
+            try {
+                const response = await fetch(API_URL);
+                log(`Response status: ${response.status}`);
+                log(`Response headers: ${JSON.stringify([...response.headers.entries()])}`);
+                
+                const text = await response.text();
+                log(`Response body: ${text}`);
+                
+                if (response.ok) {
+                    resultDiv.innerHTML = '<div class="success">✅ URL is working! Response: ' + text + '</div>';
+                } else {
+                    resultDiv.innerHTML = '<div class="error">❌ URL returned error: ' + response.status + '</div>';
+                }
+            } catch (error) {
+                log(`URL test error: ${error.message}`);
+                resultDiv.innerHTML = '<div class="error">❌ URL test failed: ' + error.message + '</div>';
+            }
+        }
+        
+        async function testGet() {
+            const resultDiv = document.getElementById('getResult');
+            resultDiv.innerHTML = '<p>Testing GET request...</p>';
+            log('Starting GET test...');
+            
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'GET',
+                    headers: {
+                        'Accept': 'application/json'
+                    }
+                });
+                
+                log(`GET response status: ${response.status}`);
+                const text = await response.text();
+                log(`GET response body: ${text}`);
+                
+                resultDiv.innerHTML = '<div class="success">✅ GET request successful: ' + text + '</div>';
+            } catch (error) {
+                log(`GET test error: ${error.message}`);
+                resultDiv.innerHTML = '<div class="error">❌ GET request failed: ' + error.message + '</div>';
+            }
+        }
+        
+        async function testPost() {
+            const resultDiv = document.getElementById('postResult');
+            resultDiv.innerHTML = '<p>Testing POST request...</p>';
+            log('Starting POST test...');
+            
+            const payload = {
+                action: 'get_all'
+            };
+            
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(payload)
+                });
+                
+                log(`POST response status: ${response.status}`);
+                const text = await response.text();
+                log(`POST response body: ${text}`);
+                
+                try {
+                    const json = JSON.parse(text);
+                    log(`Parsed JSON: ${JSON.stringify(json)}`);
+                    resultDiv.innerHTML = '<div class="success">✅ POST request successful: ' + JSON.stringify(json) + '</div>';
+                } catch (e) {
+                    resultDiv.innerHTML = '<div class="warning">⚠️ POST response not JSON: ' + text + '</div>';
+                }
+            } catch (error) {
+                log(`POST test error: ${error.message}`);
+                resultDiv.innerHTML = '<div class="error">❌ POST request failed: ' + error.message + '</div>';
+            }
+        }
+        
+        // Auto-test on page load
+        window.addEventListener('load', () => {
+            log('Debug tool loaded');
+            setTimeout(testUrl, 1000);
+        });
+    </script>
+</body>
+</html>

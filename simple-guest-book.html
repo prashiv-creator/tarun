@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wedding Guest Book - Working Version</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        body {
+            font-family: 'Arvo', serif;
+            background: #fff8f0;
+            color: #7a5c4d;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #b48a78;
+            font-family: 'Dancing Script', cursive;
+            font-size: 3em;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .wish-form {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+        .form-group {
+            margin: 15px 0;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #b48a78;
+            font-weight: bold;
+        }
+        .form-group input, .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0cfc2;
+            border-radius: 8px;
+            font-family: 'Arvo', serif;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+        .form-group textarea {
+            height: 100px;
+            resize: vertical;
+        }
+        .btn {
+            background: linear-gradient(135deg, #b48a78, #e25c67);
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-family: 'Arvo', serif;
+            transition: all 0.3s ease;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        .wishes-display {
+            margin: 30px 0;
+        }
+        .wish-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 15px 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            border-left: 4px solid #b48a78;
+        }
+        .wish-text {
+            font-style: italic;
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+        .wish-author {
+            text-align: right;
+            color: #b48a78;
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.2em;
+        }
+        .wish-date {
+            text-align: right;
+            color: #999;
+            font-size: 0.9em;
+            margin-top: 5px;
+        }
+        .admin-section {
+            background: #fff3cd;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border: 2px solid #ffeaa7;
+        }
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        .stat-card {
+            background: linear-gradient(135deg, #b48a78, #e25c67);
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+        }
+        .stat-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+        .success-message {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border: 1px solid #c3e6cb;
+        }
+        .info-message {
+            background: #d1ecf1;
+            color: #0c5460;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border: 1px solid #bee5eb;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>💝 Wedding Guest Book</h1>
+        
+        <div class="info-message">
+            <strong>📝 Leave your wishes for the happy couple!</strong><br>
+            Your messages will be saved and can be exported to Excel later.
+        </div>
+        
+        <!-- Wish Form -->
+        <div class="wish-form">
+            <h3 style="color: #b48a78; margin-bottom: 20px;">✍️ Write Your Wishes</h3>
+            
+            <div class="form-group">
+                <label for="guestName">Your Name:</label>
+                <input type="text" id="guestName" placeholder="Enter your name" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="guestMessage">Your Message:</label>
+                <textarea id="guestMessage" placeholder="Write your wedding wishes here..." required></textarea>
+            </div>
+            
+            <div class="form-group">
+                <label for="guestEmail">Email (optional):</label>
+                <input type="email" id="guestEmail" placeholder="your.email@example.com">
+            </div>
+            
+            <div class="form-group">
+                <label for="attendance">Will you attend?</label>
+                <select id="attendance" style="width: 100%; padding: 12px; border: 2px solid #e0cfc2; border-radius: 8px; font-family: 'Arvo', serif;">
+                    <option value="">Please select...</option>
+                    <option value="Yes">Yes, I'll be there! 🎉</option>
+                    <option value="No">Sorry, can't make it 😔</option>
+                    <option value="Maybe">Maybe, let me confirm 🤔</option>
+                </select>
+            </div>
+            
+            <button onclick="submitWish()" class="btn">💝 Submit Wishes</button>
+        </div>
+        
+        <!-- Success Message -->
+        <div id="successMessage" style="display: none;" class="success-message">
+            <strong>✅ Thank you!</strong> Your wishes have been saved successfully!
+        </div>
+        
+        <!-- Wishes Display -->
+        <div class="wishes-display">
+            <h3 style="color: #b48a78; text-align: center;">💌 Recent Wishes</h3>
+            <div id="wishesList">
+                <p style="text-align: center; color: #999; font-style: italic;">No wishes yet. Be the first to leave your wishes! 💝</p>
+            </div>
+        </div>
+        
+        <!-- Admin Section -->
+        <div class="admin-section">
+            <h3 style="color: #856404;">🔐 Admin Panel</h3>
+            <p style="color: #856404;">Download all wishes for Excel analysis</p>
+            
+            <div class="stats" id="statsSection">
+                <div class="stat-card">
+                    <div class="stat-number" id="totalWishes">0</div>
+                    <div class="stat-label">Total Wishes</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="confirmedGuests">0</div>
+                    <div class="stat-label">Confirmed</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="pendingGuests">0</div>
+                    <div class="stat-label">Pending</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="declinedGuests">0</div>
+                    <div class="stat-label">Declined</div>
+                </div>
+            </div>
+            
+            <button onclick="downloadExcel()" class="btn">📥 Download Excel (CSV)</button>
+            <button onclick="clearAllWishes()" class="btn" style="background: #dc3545; margin-left: 10px;">🗑️ Clear All Wishes</button>
+        </div>
+        
+        <div style="text-align: center; margin-top: 30px;">
+            <a href="index.html" style="color: #b48a78; text-decoration: none;">← Back to Wedding Invitation</a>
+        </div>
+    </div>
+    
+    <script>
+        // Simple localStorage-based guest book (works immediately!)
+        
+        function submitWish() {
+            const name = document.getElementById('guestName').value.trim();
+            const message = document.getElementById('guestMessage').value.trim();
+            const email = document.getElementById('guestEmail').value.trim();
+            const attendance = document.getElementById('attendance').value;
+            
+            if (!name || !message) {
+                alert('Please enter your name and message!');
+                return;
+            }
+            
+            // Get existing wishes
+            const wishes = JSON.parse(localStorage.getItem('weddingWishes') || '[]');
+            
+            // Add new wish
+            const newWish = {
+                id: Date.now(),
+                name: name,
+                message: message,
+                email: email,
+                attendance: attendance,
+                date: new Date().toLocaleString(),
+                timestamp: new Date().toISOString()
+            };
+            
+            wishes.push(newWish);
+            localStorage.setItem('weddingWishes', JSON.stringify(wishes));
+            
+            // Clear form
+            document.getElementById('guestName').value = '';
+            document.getElementById('guestMessage').value = '';
+            document.getElementById('guestEmail').value = '';
+            document.getElementById('attendance').value = '';
+            
+            // Show success message
+            const successDiv = document.getElementById('successMessage');
+            successDiv.style.display = 'block';
+            setTimeout(() => {
+                successDiv.style.display = 'none';
+            }, 5000);
+            
+            // Refresh display
+            displayWishes();
+            updateStats();
+        }
+        
+        function displayWishes() {
+            const wishes = JSON.parse(localStorage.getItem('weddingWishes') || '[]');
+            const wishesList = document.getElementById('wishesList');
+            
+            if (wishes.length === 0) {
+                wishesList.innerHTML = '<p style="text-align: center; color: #999; font-style: italic;">No wishes yet. Be the first to leave your wishes! 💝</p>';
+                return;
+            }
+            
+            // Display last 5 wishes (most recent first)
+            const recentWishes = wishes.slice(-5).reverse();
+            
+            let html = '';
+            recentWishes.forEach(wish => {
+                html += `
+                    <div class="wish-card">
+                        <div class="wish-text">"${wish.message}"</div>
+                        <div class="wish-author">- ${wish.name}</div>
+                        <div class="wish-date">${wish.date}</div>
+                        ${wish.attendance ? `<div style="margin-top: 10px; color: #b48a78;">📍 Attendance: ${wish.attendance}</div>` : ''}
+                    </div>
+                `;
+            });
+            
+            wishesList.innerHTML = html;
+        }
+        
+        function updateStats() {
+            const wishes = JSON.parse(localStorage.getItem('weddingWishes') || '[]');
+            
+            const total = wishes.length;
+            const confirmed = wishes.filter(w => w.attendance === 'Yes').length;
+            const pending = wishes.filter(w => w.attendance === 'Maybe' || !w.attendance).length;
+            const declined = wishes.filter(w => w.attendance === 'No').length;
+            
+            document.getElementById('totalWishes').textContent = total;
+            document.getElementById('confirmedGuests').textContent = confirmed;
+            document.getElementById('pendingGuests').textContent = pending;
+            document.getElementById('declinedGuests').textContent = declined;
+        }
+        
+        function downloadExcel() {
+            const wishes = JSON.parse(localStorage.getItem('weddingWishes') || '[]');
+            
+            if (wishes.length === 0) {
+                alert('No wishes to download yet!');
+                return;
+            }
+            
+            // Create CSV content
+            let csv = 'Entry#,Guest Name,Message,Email,Attendance,Date,Notes\n';
+            wishes.forEach((wish, index) => {
+                csv += `${index + 1},"${wish.name}","${wish.message}","${wish.email || ''}","${wish.attendance || ''}","${wish.date}",""\n`;
+            });
+            
+            // Create download link
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'wedding-wishes-' + new Date().toISOString().split('T')[0] + '.csv';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+            
+            alert('Excel file downloaded successfully! Open it in Excel for analysis.');
+        }
+        
+        function clearAllWishes() {
+            if (confirm('Are you sure you want to clear all wishes? This cannot be undone!')) {
+                localStorage.removeItem('weddingWishes');
+                displayWishes();
+                updateStats();
+                alert('All wishes have been cleared.');
+            }
+        }
+        
+        // Initialize on page load
+        window.addEventListener('load', () => {
+            displayWishes();
+            updateStats();
+        });
+    </script>
+</body>
+</html>
